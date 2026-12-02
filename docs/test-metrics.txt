@@ -1,0 +1,21 @@
+=== KET QUA DO TREN TAP TEST (1-SHOT FINAL EVALUATION) ===
+Weights         : models/final.pt
+Test images     : 90
+Image size      : 320
+Chosen conf     : 0.40 (from models/conf.txt)
+mAP50           : 0.8563
+mAP50-95        : 0.5249
+Overall         : Precision=0.9405, Recall=0.8564, F1=0.8965
+Class helmet    : Precision=0.9327, Recall=0.8362, F1=0.8818
+Class no_helmet : Precision=0.9531, Recall=0.8905, F1=0.9208
+no_helmet counts: TP=122, FP=6, FN=15
+CPU latency     : 22.2 ms/img
+Images w/ error : 47 / 90
+
+=== TOP ERROR IMAGES ===
+- err-01_test_0086_shwd_batch_5501_plus.jpg (test_0086_shwd_batch_5501_plus.jpg): FN=0 [], FP=4 ['no_helmet(0.84)', 'no_helmet(0.73)', 'helmet(0.65)', 'no_helmet(0.59)']
+- err-02_test_0088_shwd_batch_5501_plus.jpg (test_0088_shwd_batch_5501_plus.jpg): FN=3 ['no_helmet', 'no_helmet', 'no_helmet'], FP=1 ['helmet(0.41)']
+- err-03_test_0017_shwd_batch_5501_plus.jpg (test_0017_shwd_batch_5501_plus.jpg): FN=2 ['helmet', 'helmet'], FP=1 ['helmet(0.56)']
+- err-04_test_0029_shwd_batch_5501_plus.jpg (test_0029_shwd_batch_5501_plus.jpg): FN=2 ['helmet', 'no_helmet'], FP=1 ['no_helmet(0.84)']
+- err-05_test_0035_shwd_batch_5501_plus.jpg (test_0035_shwd_batch_5501_plus.jpg): FN=2 ['helmet', 'helmet'], FP=1 ['helmet(0.51)']
+- err-06_test_0058_shwd_batch_5501_plus.jpg (test_0058_shwd_batch_5501_plus.jpg): FN=2 ['helmet', 'helmet'], FP=1 ['no_helmet(0.65)']

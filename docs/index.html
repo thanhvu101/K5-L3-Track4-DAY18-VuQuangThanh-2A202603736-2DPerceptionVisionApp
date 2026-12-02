@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPE Helmet Guard — Giám sát mũ bảo hộ</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">PPE</div>
+      <div>
+        <h1>PPE Helmet Guard</h1>
+        <p class="subtitle">Nhận diện &amp; cảnh báo không đội mũ bảo hộ trực tiếp trên trình duyệt (ONNX Runtime Web)</p>
+      </div>
+    </div>
+    <div class="model-pill" id="modelStatus">
+      <span class="dot loading"></span>
+      <span id="modelStatusText">Đang tải mô hình ONNX...</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Column: Canvas & Controls -->
+    <section class="panel viewport-panel">
+      <div class="toolbar">
+        <div class="input-actions">
+          <label class="btn btn-primary" for="fileInput">
+            Tải ảnh lên
+            <input type="file" id="fileInput" accept="image/*" hidden />
+          </label>
+          <button id="webcamBtn" class="btn btn-secondary" type="button">Bật Webcam</button>
+          <button id="stopWebcamBtn" class="btn btn-danger hidden" type="button">Tắt Webcam</button>
+        </div>
+        <div class="perf-badges">
+          <span class="chip" id="latencyBadge">Latency: -- ms</span>
+          <span class="chip" id="fpsBadge">FPS: --</span>
+        </div>
+      </div>
+
+      <!-- Alert Banner -->
+      <div id="alertBanner" class="alert-banner neutral">
+        <strong id="alertTitle">SẴN SÀNG</strong>
+        <span id="alertDesc">Chọn ảnh mẫu, tải ảnh từ máy hoặc bật Webcam để kiểm tra.</span>
+      </div>
+
+      <!-- Stage -->
+      <div id="dropZone" class="stage-wrap">
+        <video id="webcamVideo" autoplay playsinline muted class="hidden"></video>
+        <canvas id="outputCanvas"></canvas>
+        <div id="emptyState" class="empty-state">
+          <p>Kéo &amp; thả ảnh vào đây, bấm <strong>Tải ảnh lên</strong>, hoặc chọn một ảnh mẫu bên dưới.</p>
+        </div>
+      </div>
+
+      <!-- Sample Gallery -->
+      <div class="samples-section">
+        <div class="section-head">
+          <h2>Ảnh mẫu kiểm thử (từ tập test)</h2>
+          <span class="hint">1 click để chạy suy luận</span>
+        </div>
+        <div id="samplesGrid" class="samples-grid"></div>
+      </div>
+    </section>
+
+    <!-- Right Column: Metrics, Thresholds & Violation Log -->
+    <aside class="sidebar">
+      <section class="panel stats-panel">
+        <h2>Thống kê tuân thủ</h2>
+        <div class="kpi-grid">
+          <div class="kpi kpi-safe">
+            <span class="kpi-label">Đội mũ (helmet)</span>
+            <strong id="helmetCount" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi kpi-danger">
+            <span class="kpi-label">Vi phạm (no_helmet)</span>
+            <strong id="noHelmetCount" class="kpi-value">0</strong>
+          </div>
+        </div>
+        <div class="compliance-box">
+          <div class="compliance-head">
+            <span>Tỷ lệ tuân thủ</span>
+            <strong id="compliancePct">--%</strong>
+          </div>
+          <div class="progress-track">
+            <div id="complianceBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel controls-panel">
+        <h2>Cấu hình phát hiện &amp; cảnh báo</h2>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="confSlider">Ngưỡng Confidence</label>
+            <strong id="confValue">0.25</strong>
+          </div>
+          <input type="range" id="confSlider" min="0.10" max="0.85" step="0.05" value="0.25" />
+          <div class="control-footer">
+            <span id="optimalConfHint">Tối ưu trên Val: --</span>
+            <button id="resetConfBtn" class="btn-link" type="button">Reset về tối ưu Val</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="streakSlider">Chống nhấp nháy Webcam (N frame liên tiếp)</label>
+            <strong id="streakValue">5</strong>
+          </div>
+          <input type="range" id="streakSlider" min="1" max="15" step="1" value="5" />
+          <div class="control-footer">
+            <span>Số frame vi phạm liên tiếp hiện tại: <strong id="currentStreak">0</strong></span>
+          </div>
+        </div>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="soundToggle" />
+          <span>Phát âm báo (Web Audio) khi kích hoạt cảnh báo vi phạm</span>
+        </label>
+      </section>
+
+      <section class="panel log-panel">
+        <div class="section-head">
+          <h2>Nhật ký sự kiện</h2>
+          <div class="log-actions">
+            <button id="exportCsvBtn" class="btn-small" type="button">Xuất CSV</button>
+            <button id="clearLogBtn" class="btn-small" type="button">Xóa</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Nguồn</th>
+                <th>Mũ / Vi phạm</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="logBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

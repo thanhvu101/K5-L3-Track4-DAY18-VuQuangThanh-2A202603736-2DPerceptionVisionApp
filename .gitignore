@@ -4,5 +4,8 @@ __pycache__/
 .ipynb_checkpoints/
 runs/
 .env
-dataset/labels/*.cache
+raw_data/
+dataset/images/
+dataset/labels/
 /yolo26n.pt
+/yolo11n.pt

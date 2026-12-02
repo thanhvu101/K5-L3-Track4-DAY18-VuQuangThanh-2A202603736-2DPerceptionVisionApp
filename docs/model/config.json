@@ -1,0 +1,42 @@
+{
+  "model_path": "./model/final.onnx",
+  "imgsz": 320,
+  "conf_threshold": 0.4,
+  "iou_threshold": 0.45,
+  "classes": [
+    "helmet",
+    "no_helmet"
+  ],
+  "output_format": "raw_xywh",
+  "output_shape": [
+    1,
+    6,
+    2100
+  ],
+  "samples": [
+    {
+      "label": "Mẫu 1: Hỗn hợp",
+      "path": "./samples/sample-01.jpg"
+    },
+    {
+      "label": "Mẫu 2: Hỗn hợp",
+      "path": "./samples/sample-02.jpg"
+    },
+    {
+      "label": "Mẫu 3: An toàn",
+      "path": "./samples/sample-03.jpg"
+    },
+    {
+      "label": "Mẫu 4: An toàn",
+      "path": "./samples/sample-04.jpg"
+    },
+    {
+      "label": "Mẫu 5: Vi phạm",
+      "path": "./samples/sample-05.jpg"
+    },
+    {
+      "label": "Mẫu 6: Vi phạm",
+      "path": "./samples/sample-06.jpg"
+    }
+  ]
+}
